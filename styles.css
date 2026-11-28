@@ -505,3 +505,13 @@ button {
   max-height: 100%;
   object-fit: contain;
 }
+.fragment img {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 200px !important;
+  max-height: 180px !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  object-fit: contain !important;
+  place-self: center;
+}
