@@ -549,7 +549,6 @@ async function closeWork() {
     if (targetImage) targetImage.style.viewTransitionName = "selected-work";
     detail.classList.remove("is-open", "is-visible");
     detail.setAttribute("aria-hidden", "true");
-    document.body.classList.remove("detail-open");
   };
 
   if (document.startViewTransition && targetImage) {
@@ -565,6 +564,7 @@ async function closeWork() {
   }
 
   activeFragment?.classList.remove("is-selected");
+  document.body.classList.remove("detail-open");
   activeFragment?.focus({ preventScroll: true });
   activeWork = undefined;
   activeWorkIndex = -1;
