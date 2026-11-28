@@ -120,19 +120,19 @@ const importedSpecs = [
   ["china-07", "何気ない生活"], ["china-08", "家族と遊ぶ"],
   ["china-09", "家族と一緒に"], ["china-10", "公園で遊ぶ子ども"],
   ["china-11", "家に帰る子ども"], ["china-12", "みんなの笑顔"],
-  ["china-13", "楽しく遊ぶ"], ["china-14", "ドラえもんのいる日常"],
+  ["china-13", "楽しく遊ぶ"],
   ["china-15", "安心してテレビを見る"],
   ["japan-01", "みんなで遊ぶ"], ["japan-02", "お花畑"],
   ["japan-03", "キャンプ"], ["japan-04", "友だちと食事"],
   ["japan-05", "公園で過ごす"], ["japan-06", "ネコカフェ"],
   ["japan-07", "木を見ながらお話"], ["japan-08", "家族で食事"],
   ["japan-09", "家族の家"], ["japan-10", "親子でキャンプ"],
-  ["japan-11", "家族で食事"], ["japan-12", "友だちと遊ぶ"],
+  ["japan-12", "友だちと遊ぶ"],
   ["japan-13", "学校で学ぶ"], ["japan-14", "小学校の子どもたち"],
   ["ukraine-01", "家族と木"], ["ukraine-02", "旅行へ"],
   ["ukraine-03", "笑顔で話す"], ["ukraine-04", "世界をめぐる"],
   ["ukraine-05", "家族の暮らし"], ["ukraine-06", "海辺の家族"],
-  ["ukraine-07", "楽しい旅行"], ["ukraine-09", "日本へ旅行"],
+  ["ukraine-09", "日本へ旅行"],
   ["ukraine-10", "幸せを運ぶ"], ["ukraine-11", "家族の安心"],
   ["ukraine-14", "楽しい休日"],
 ];
@@ -156,7 +156,7 @@ importedSpecs.forEach(([id, title], offset) => {
   button.setAttribute("aria-label", `${title}を開く`);
 
   const image = document.createElement("img");
-  image.src = `assets/imported-batch-3/${id}/element.png?v=1`;
+  image.src = `assets/imported-batch-3/${id}/element.png?v=2`;
   image.alt = `${title}の切り抜き`;
   image.draggable = false;
 
@@ -175,9 +175,10 @@ const detailAnswer = document.querySelector("#detail-answer");
 const detailArt = document.querySelector("#detail-art");
 const detailNote = document.querySelector("#detail-note");
 
-const WORLD_WIDTH = 5750;
-const WORLD_HEIGHT = 1280;
+const WORLD_WIDTH = 6800;
+const WORLD_HEIGHT = 1460;
 const INITIAL_VIEW_WIDTH = 1280;
+const VERTICAL_MARGIN = 88;
 const pointers = new Map();
 let panX = 0;
 let panY = 0;
@@ -201,7 +202,7 @@ function shuffledIndexes(length) {
 }
 
 const visualOrder = shuffledIndexes(fragments.length);
-const rowSizes = [19, 19, 18, 18];
+const rowSizes = [18, 18, 18, 17];
 const rowStarts = rowSizes.reduce((starts, size, index) => {
   starts.push((starts[index - 1] || 0) + (rowSizes[index - 1] || 0));
   return starts;
@@ -213,9 +214,15 @@ visualOrder.forEach((fragmentIndex, visualIndex) => {
   const fragment = fragments[fragmentIndex];
   const jitterX = ((fragmentIndex * 37) % 35) - 17;
   const jitterY = ((fragmentIndex * 53) % 25) - 12;
-  fragment.style.left = `${145 + column * 292 + (row % 2) * 36 + jitterX}px`;
-  fragment.style.top = `${55 + row * 315 + jitterY}px`;
+  fragment.style.left = `${180 + column * 370 + (row % 2) * 46 + jitterX}px`;
+  fragment.style.top = `${130 + row * 330 + jitterY}px`;
 });
+
+function clampPanY(value) {
+  const maximum = VERTICAL_MARGIN;
+  const minimum = Math.min(maximum, window.innerHeight - WORLD_HEIGHT - VERTICAL_MARGIN);
+  return Math.min(maximum, Math.max(minimum, value));
+}
 
 function renderCanvas() {
   world.style.setProperty("--pan-x", `${panX}px`);
@@ -224,7 +231,7 @@ function renderCanvas() {
 
 function centerCanvas() {
   panX = (window.innerWidth - INITIAL_VIEW_WIDTH) / 2;
-  panY = (window.innerHeight - 720) / 2;
+  panY = clampPanY(VERTICAL_MARGIN);
   renderCanvas();
 }
 
@@ -310,7 +317,7 @@ viewport.addEventListener("pointermove", (event) => {
     setInteracted();
   }
   panX = gesture.panX + dx;
-  panY = gesture.panY + dy;
+  panY = clampPanY(gesture.panY + dy);
   renderCanvas();
 });
 
@@ -330,7 +337,7 @@ viewport.addEventListener("wheel", (event) => {
   if (detail.classList.contains("is-visible")) return;
   event.preventDefault();
   panX -= event.deltaX || event.deltaY * 0.35;
-  panY -= event.deltaY;
+  panY = clampPanY(panY - event.deltaY);
   setInteracted();
   renderCanvas();
 }, { passive: false });
@@ -341,8 +348,8 @@ viewport.addEventListener("keydown", (event) => {
   let handled = true;
   if (event.key === "ArrowLeft") panX += step;
   else if (event.key === "ArrowRight") panX -= step;
-  else if (event.key === "ArrowUp") panY += step;
-  else if (event.key === "ArrowDown") panY -= step;
+  else if (event.key === "ArrowUp") panY = clampPanY(panY + step);
+  else if (event.key === "ArrowDown") panY = clampPanY(panY - step);
   else if (event.key === "0") centerCanvas();
   else handled = false;
   if (handled) {
@@ -436,6 +443,10 @@ window.addEventListener("keydown", (event) => {
 });
 window.addEventListener("resize", () => {
   if (!viewport.classList.contains("has-interacted")) centerCanvas();
+  else {
+    panY = clampPanY(panY);
+    renderCanvas();
+  }
 });
 
 centerCanvas();

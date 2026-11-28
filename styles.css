@@ -105,8 +105,8 @@ button {
   position: absolute;
   top: 0;
   left: 0;
-  width: 5750px;
-  height: 1280px;
+  width: 6800px;
+  height: 1460px;
   transform: translate3d(var(--pan-x, 0), var(--pan-y, 0), 0);
   will-change: transform;
 }
