@@ -491,3 +491,17 @@ button {
     animation-duration: 1ms;
   }
 }
+.fragment {
+  max-width: 220px;
+  max-height: 190px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.fragment img {
+  min-width: 0;
+  min-height: 0;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
