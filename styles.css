@@ -82,11 +82,14 @@ button {
 .session-link {
   position: fixed;
   z-index: 5;
-  top: 1.35rem;
-  left: 1.5rem;
+  top: 0.75rem;
+  left: 1rem;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
   color: var(--muted);
   font-family: "Kodomo Rounded", "Hiragino Maru Gothic ProN", sans-serif;
-  font-size: 0.8rem;
+  font-size: 0.875rem;
   letter-spacing: 0.04em;
   text-decoration-line: underline;
   text-decoration-thickness: 1px;
@@ -108,22 +111,17 @@ button {
   padding: 7px;
   place-items: center;
   border: 0;
-  border-radius: 50%;
   background: transparent;
   color: var(--muted);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: color 220ms ease-out, background-color 220ms ease-out;
+  transition: color 220ms ease-out;
 }
 
 .music-toggle:hover,
 .music-toggle:focus-visible,
 .music-toggle[data-playing="true"] {
   color: var(--ink);
-}
-
-.music-toggle:hover {
-  background: oklch(0.94 0.002 260 / 0.55);
 }
 
 .music-toggle:focus-visible {
@@ -146,6 +144,16 @@ button {
 .music-toggle__pencil {
   opacity: 0.42;
   stroke-width: 0.65;
+}
+
+.music-toggle__slash {
+  opacity: 0.78;
+  stroke-width: 1.05;
+  transition: opacity 180ms ease-out;
+}
+
+.music-toggle[data-playing="true"] .music-toggle__slash {
+  opacity: 0;
 }
 
 .has-interacted .instruction {
