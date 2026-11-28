@@ -178,6 +178,7 @@ const detailNote = document.querySelector("#detail-note");
 const WORLD_WIDTH = 6800;
 const WORLD_HEIGHT = 1460;
 const INITIAL_VIEW_WIDTH = 1280;
+const HORIZONTAL_MARGIN = 88;
 const VERTICAL_MARGIN = 88;
 const pointers = new Map();
 let panX = 0;
@@ -224,13 +225,19 @@ function clampPanY(value) {
   return Math.min(maximum, Math.max(minimum, value));
 }
 
+function clampPanX(value) {
+  const maximum = HORIZONTAL_MARGIN;
+  const minimum = Math.min(maximum, window.innerWidth - WORLD_WIDTH - HORIZONTAL_MARGIN);
+  return Math.min(maximum, Math.max(minimum, value));
+}
+
 function renderCanvas() {
   world.style.setProperty("--pan-x", `${panX}px`);
   world.style.setProperty("--pan-y", `${panY}px`);
 }
 
 function centerCanvas() {
-  panX = (window.innerWidth - INITIAL_VIEW_WIDTH) / 2;
+  panX = clampPanX((window.innerWidth - INITIAL_VIEW_WIDTH) / 2);
   panY = clampPanY(VERTICAL_MARGIN);
   renderCanvas();
 }
@@ -316,7 +323,7 @@ viewport.addEventListener("pointermove", (event) => {
     viewport.classList.add("is-dragging");
     setInteracted();
   }
-  panX = gesture.panX + dx;
+  panX = clampPanX(gesture.panX + dx);
   panY = clampPanY(gesture.panY + dy);
   renderCanvas();
 });
@@ -336,7 +343,7 @@ viewport.addEventListener("pointercancel", endPointer);
 viewport.addEventListener("wheel", (event) => {
   if (detail.classList.contains("is-visible")) return;
   event.preventDefault();
-  panX -= event.deltaX || event.deltaY * 0.35;
+  panX = clampPanX(panX - (event.deltaX || event.deltaY * 0.35));
   panY = clampPanY(panY - event.deltaY);
   setInteracted();
   renderCanvas();
@@ -346,8 +353,8 @@ viewport.addEventListener("keydown", (event) => {
   if (detail.classList.contains("is-visible")) return;
   const step = event.shiftKey ? 180 : 72;
   let handled = true;
-  if (event.key === "ArrowLeft") panX += step;
-  else if (event.key === "ArrowRight") panX -= step;
+  if (event.key === "ArrowLeft") panX = clampPanX(panX + step);
+  else if (event.key === "ArrowRight") panX = clampPanX(panX - step);
   else if (event.key === "ArrowUp") panY = clampPanY(panY + step);
   else if (event.key === "ArrowDown") panY = clampPanY(panY - step);
   else if (event.key === "0") centerCanvas();
@@ -444,6 +451,7 @@ window.addEventListener("keydown", (event) => {
 window.addEventListener("resize", () => {
   if (!viewport.classList.contains("has-interacted")) centerCanvas();
   else {
+    panX = clampPanX(panX);
     panY = clampPanY(panY);
     renderCanvas();
   }

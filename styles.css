@@ -318,8 +318,8 @@ button {
 .fragment--thirtythree img { padding: 18px; box-sizing: border-box; }
 .fragment--thirtyfour { top: 760px; left: 4390px; width: 180px; height: 180px; --rotation: 1.1deg; --float-duration: 10.2s; --float-delay: -2.4s; }
 .fragment--imported {
-  width: 180px;
-  height: 180px;
+  width: 150px;
+  height: 150px;
   --rotation: 0deg;
   --drift-x: 8px;
   --drift-y: 6px;
