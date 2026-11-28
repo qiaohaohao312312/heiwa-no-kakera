@@ -196,8 +196,7 @@ const detail = document.querySelector(".detail");
 const detailAnswer = document.querySelector("#detail-answer");
 const detailArt = document.querySelector("#detail-art");
 const detailNote = document.querySelector("#detail-note");
-const detailPrompt = document.querySelector(".detail__prompt");
-const detailClose = document.querySelector(".detail__close");
+const detailPrompt = document.querySelector("#detail-title .detail__prompt");
 const detailWarArt = document.querySelector("#detail-war-art");
 const detailWarText = document.querySelector("#detail-war-text");
 const peaceWorld = document.querySelector(".detail__world--peace");
@@ -295,7 +294,7 @@ async function loadWarStory(work) {
 }
 
 function setDetailWorld(world) {
-  if (!activeWork?.warStoryId || transitioning) return;
+  if (!activeWork?.warStoryId) return;
   detailWorld = world;
   detail.dataset.world = world;
   const isWar = world === "war";
@@ -575,7 +574,9 @@ async function closeWork() {
 fragments.forEach((fragment, index) => {
   fragment.addEventListener("click", () => openWork(index, fragment));
 });
-detailClose.addEventListener("click", closeWork);
+detail.addEventListener("click", (event) => {
+  if (event.target === detail) closeWork();
+});
 peaceHotspot.addEventListener("click", (event) => {
   event.stopPropagation();
   setDetailWorld("war");

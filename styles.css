@@ -442,26 +442,9 @@ button {
   width: min(84vw, 68rem);
   height: min(88svh, 54rem);
   min-height: 0;
-  pointer-events: none;
-}
-
-.detail__close {
-  position: fixed;
-  z-index: 4;
-  top: max(1.1rem, env(safe-area-inset-top));
-  right: max(1.25rem, env(safe-area-inset-right));
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: #666;
-  font: 300 30px/1 system-ui, sans-serif;
-  cursor: pointer;
   pointer-events: auto;
 }
 
-.detail__close:focus-visible,
 .detail__hotspot:focus-visible {
   outline: 2px solid #606060;
   outline-offset: 4px;
@@ -628,11 +611,6 @@ button {
     padding-top: 2.8rem;
   }
 
-  .detail__close {
-    top: max(.65rem, env(safe-area-inset-top));
-    right: max(.65rem, env(safe-area-inset-right));
-  }
-
   .detail h1 {
     flex-wrap: wrap;
     gap: 0.2em;
@@ -701,4 +679,10 @@ button {
 .viewport.is-dragging .fragment__prompt,
 .detail-open .fragment__prompt {
   opacity: 0 !important;
+}
+
+.detail-open .music-toggle {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
 }
