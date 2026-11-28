@@ -146,13 +146,11 @@ button {
   transition: opacity 300ms ease-out;
 }
 
-.fragment:hover .fragment__prompt,
-.fragment:focus-visible .fragment__prompt {
+.fragment:hover .fragment__prompt {
   opacity: 1;
 }
 
 .fragment:hover,
-.fragment:focus-visible,
 .fragment.is-selected {
   z-index: 2;
   animation-play-state: paused;
@@ -514,4 +512,10 @@ button {
   min-height: 0 !important;
   object-fit: contain !important;
   place-self: center;
+}
+
+.fragment:not(:hover) .fragment__prompt,
+.viewport.is-dragging .fragment__prompt,
+.detail-open .fragment__prompt {
+  opacity: 0 !important;
 }
