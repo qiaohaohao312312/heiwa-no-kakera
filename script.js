@@ -163,7 +163,7 @@ importedSpecs.forEach(([id, title], offset) => {
   const prompt = document.createElement("span");
   prompt.className = "fragment__prompt";
   prompt.setAttribute("aria-hidden", "true");
-  prompt.textContent = "平和とは？";
+  prompt.textContent = "平和とは＿";
 
   button.append(image, prompt);
   world.append(button);
