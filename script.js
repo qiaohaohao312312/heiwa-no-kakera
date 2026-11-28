@@ -145,6 +145,28 @@ works.push(...importedSpecs.map(([id, title]) => ({
   noteAlt: `${title}についての手書きの説明`,
 })));
 
+const warStoryConfigs = {
+  9:  { warStoryId: "japan-working-girl", peaceHotspot: [45, 59, 18, 22], warHotspot: [43, 47, 39, 49], pieceType: "物品", pieceName: "缶詰" },
+  10: { warStoryId: "japan-working-girl", peaceHotspot: [42, 62, 20, 22], warHotspot: [43, 47, 39, 49], pieceType: "物品", pieceName: "缶詰" },
+  11: { warStoryId: "gaza-child", peaceHotspot: [42, 28, 18, 36], warHotspot: [53, 46, 21, 35], pieceType: "物品", pieceName: "服" },
+  12: { warStoryId: "ukraine-family", peaceHotspot: [4, 43, 20, 44], warHotspot: [76, 31, 16, 60], pieceType: "物品", pieceName: "松葉杖" },
+  13: { warStoryId: "china-child", peaceHotspot: [36, 22, 21, 57], warHotspot: [43, 34, 22, 51], pieceType: "物品", pieceName: "背負いかご" },
+  14: { warStoryId: "syria-school", peaceHotspot: [66, 46, 30, 43], warHotspot: [37, 39, 31, 49], pieceType: "環境", pieceName: "テント" },
+  15: { warStoryId: "syria-school", peaceHotspot: [15, 19, 17, 38], warHotspot: [41, 49, 24, 39], pieceType: "物品", pieceName: "ランドセル" },
+  16: { warStoryId: "syria-school", peaceHotspot: [67, 14, 16, 39], warHotspot: [41, 49, 24, 39], pieceType: "物品", pieceName: "ランドセル" },
+  17: { warStoryId: "gaza-child", peaceHotspot: [71, 36, 18, 42], warHotspot: [53, 46, 21, 35], pieceType: "物品", pieceName: "服" },
+  18: { warStoryId: "gaza-child", peaceHotspot: [76, 38, 17, 39], warHotspot: [53, 46, 21, 35], pieceType: "物品", pieceName: "服" },
+  19: { warStoryId: "ukraine-family", peaceHotspot: [88, 35, 10, 43], warHotspot: [76, 31, 16, 60], pieceType: "物品", pieceName: "松葉杖" },
+  20: { warStoryId: "china-child", peaceHotspot: [55, 24, 20, 55], warHotspot: [43, 34, 22, 51], pieceType: "物品", pieceName: "背負いかご" },
+  21: { warStoryId: "syria-school", peaceHotspot: [61, 30, 15, 42], warHotspot: [41, 49, 24, 39], pieceType: "物品", pieceName: "ランドセル" },
+  30: { warStoryId: "animal-dog", peaceHotspot: [48, 23, 39, 52], warHotspot: [18, 13, 63, 39], pieceType: "動物", pieceName: "犬" },
+  31: { warStoryId: "animal-monkey", peaceHotspot: [42, 15, 30, 38], warHotspot: [28, 7, 38, 42], pieceType: "動物", pieceName: "猿" },
+  32: { warStoryId: "animal-elephant", peaceHotspot: [48, 18, 31, 55], warHotspot: [41, 42, 23, 48], pieceType: "動物", pieceName: "象" },
+  33: { warStoryId: "animal-cow", peaceHotspot: [54, 31, 38, 53], warHotspot: [50, 41, 42, 53], pieceType: "動物", pieceName: "牛" },
+};
+
+Object.entries(warStoryConfigs).forEach(([index, config]) => Object.assign(works[index], config));
+
 const viewport = document.querySelector(".viewport");
 const world = document.querySelector(".world");
 
@@ -174,6 +196,16 @@ const detail = document.querySelector(".detail");
 const detailAnswer = document.querySelector("#detail-answer");
 const detailArt = document.querySelector("#detail-art");
 const detailNote = document.querySelector("#detail-note");
+const detailPrompt = document.querySelector(".detail__prompt");
+const detailClose = document.querySelector(".detail__close");
+const detailWarArt = document.querySelector("#detail-war-art");
+const detailWarText = document.querySelector("#detail-war-text");
+const peaceWorld = document.querySelector(".detail__world--peace");
+const warWorld = document.querySelector(".detail__world--war");
+const peaceHotspot = document.querySelector("#peace-hotspot");
+const warHotspot = document.querySelector("#war-hotspot");
+const peaceHotspotLayer = document.querySelector("#peace-hotspot-layer");
+const warHotspotLayer = document.querySelector("#war-hotspot-layer");
 const musicToggle = document.querySelector(".music-toggle");
 const backgroundMusic = document.querySelector(".background-music");
 
@@ -213,8 +245,66 @@ let panX = 0;
 let panY = 0;
 let gesture;
 let activeFragment;
+let activeWork;
+let activeWorkIndex = -1;
+let detailWorld = "peace";
 let suppressNextClick = false;
 let transitioning = false;
+
+function setHotspot(button, values, pieceName, destination) {
+  if (!values) {
+    button.hidden = true;
+    return;
+  }
+  const [left, top, width, height] = values;
+  button.hidden = false;
+  Object.assign(button.style, { left: `${left}%`, top: `${top}%`, width: `${width}%`, height: `${height}%` });
+  button.setAttribute("aria-label", `${pieceName}から${destination}を見る`);
+}
+
+function fitHotspotLayer(image, layer) {
+  const frame = image.closest(".detail__art-frame");
+  if (!frame || !image.naturalWidth || !image.naturalHeight) return;
+  const scale = Math.min(frame.clientWidth / image.naturalWidth, frame.clientHeight / image.naturalHeight);
+  const width = image.naturalWidth * scale;
+  const height = image.naturalHeight * scale;
+  Object.assign(layer.style, {
+    width: `${width}px`, height: `${height}px`,
+    left: `${(frame.clientWidth - width) / 2}px`, top: `${(frame.clientHeight - height) / 2}px`,
+  });
+}
+
+function fitHotspots() {
+  fitHotspotLayer(detailArt, peaceHotspotLayer);
+  fitHotspotLayer(detailWarArt, warHotspotLayer);
+}
+
+async function loadWarStory(work) {
+  if (!work.warStoryId) return;
+  const base = `assets/war-stories/${work.warStoryId}`;
+  detailWarArt.src = `${base}/photo.png`;
+  detailWarArt.alt = `${work.pieceName}が写る戦争の記録写真`;
+  const text = await fetch(`${base}/text.txt`).then((response) => response.text());
+  const [title, ...description] = text.trim().split(/\r?\n/);
+  work.warTitle = title;
+  detailWarText.textContent = description.join("\n").trim();
+  try { await detailWarArt.decode(); } catch {}
+  setHotspot(peaceHotspot, work.peaceHotspot, work.pieceName, "戦争の記憶");
+  setHotspot(warHotspot, work.warHotspot, work.pieceName, "平和の作品");
+  requestAnimationFrame(fitHotspots);
+}
+
+function setDetailWorld(world) {
+  if (!activeWork?.warStoryId || transitioning) return;
+  detailWorld = world;
+  detail.dataset.world = world;
+  const isWar = world === "war";
+  detailPrompt.textContent = isWar ? "戦争とは" : "平和とは";
+  detailAnswer.textContent = isWar ? activeWork.warTitle : activeWork.title;
+  peaceWorld.setAttribute("aria-hidden", String(isWar));
+  warWorld.setAttribute("aria-hidden", String(!isWar));
+  (isWar ? warHotspot : peaceHotspot).focus({ preventScroll: true });
+}
 
 function shuffledIndexes(length) {
   const values = Array.from({ length }, (_, index) => index);
@@ -402,8 +492,13 @@ async function openWork(index, fragment) {
   if (transitioning) return;
   transitioning = true;
   activeFragment = fragment;
+  activeWorkIndex = index;
   activeFragment.classList.add("is-selected");
   const work = works[index];
+  activeWork = work;
+  detailWorld = "peace";
+  detail.dataset.world = "peace";
+  detailPrompt.textContent = "平和とは";
 
   detailAnswer.textContent = work.title;
   detailArt.src = work.artwork;
@@ -411,9 +506,12 @@ async function openWork(index, fragment) {
   detailNote.src = work.note;
   detailNote.alt = work.noteAlt;
   detailNote.closest('.detail__note-frame').hidden = !work.note;
+  peaceHotspot.hidden = !work.warStoryId;
+  warHotspot.hidden = !work.warStoryId;
   try {
     await detailArt.decode();
   } catch {}
+  if (work.warStoryId) await loadWarStory(work);
 
   const sourceImage = fragment.querySelector("img");
   const reveal = () => {
@@ -437,12 +535,15 @@ async function openWork(index, fragment) {
   }
 
   detail.focus({ preventScroll: true });
+  requestAnimationFrame(fitHotspots);
   transitioning = false;
 }
 
 async function closeWork() {
   if (!detail.classList.contains("is-visible") || transitioning) return;
   transitioning = true;
+  detail.dataset.world = "peace";
+  detailWorld = "peace";
   const targetImage = activeFragment?.querySelector("img");
   const conceal = () => {
     detailArt.style.viewTransitionName = "";
@@ -466,17 +567,28 @@ async function closeWork() {
 
   activeFragment?.classList.remove("is-selected");
   activeFragment?.focus({ preventScroll: true });
+  activeWork = undefined;
+  activeWorkIndex = -1;
   transitioning = false;
 }
 
 fragments.forEach((fragment, index) => {
   fragment.addEventListener("click", () => openWork(index, fragment));
 });
-detail.addEventListener("click", closeWork);
+detailClose.addEventListener("click", closeWork);
+peaceHotspot.addEventListener("click", (event) => {
+  event.stopPropagation();
+  setDetailWorld("war");
+});
+warHotspot.addEventListener("click", (event) => {
+  event.stopPropagation();
+  setDetailWorld("peace");
+});
 window.addEventListener("keydown", (event) => {
   if (event.key === "Escape") closeWork();
 });
 window.addEventListener("resize", () => {
+  if (detail.classList.contains("is-visible")) fitHotspots();
   if (!viewport.classList.contains("has-interacted")) centerCanvas();
   else {
     panX = clampPanX(panX);

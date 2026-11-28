@@ -1,0 +1,72 @@
+[
+  {
+    "id": "japan-working-girl",
+    "title": "働く少女",
+    "description": "日本・千葉県 −1938年 缶詰の出来るまで\n撮影者：不詳　所蔵：日本写真保存センター\nURL：https://jpsearch.go.jp/item/photo-00045_00013_0018",
+    "photo": "japan-working-girl/photo.png",
+    "text": "japan-working-girl/text.txt"
+  },
+  {
+    "id": "china-child",
+    "title": "ゴミ拾い子供",
+    "description": "中国・重慶市 −1930年代 廃墟でゴミ拾いの子ども\n撮影者：Harrison Forman\nURL：https://ww2db.com/image.php?image_id=30327",
+    "photo": "china-child/photo.png",
+    "text": "china-child/text.txt"
+  },
+  {
+    "id": "ukraine-family",
+    "title": "家族の避難",
+    "description": "ウクライナ・リヴィウ市 −2022年3月 鉄道駅付近での避難民\n撮影：Bumble-Dee\nURL：Depositphotos.com",
+    "photo": "ukraine-family/photo.png",
+    "text": "ukraine-family/text.txt"
+  },
+  {
+    "id": "syria-school",
+    "title": "テントの教室に行く",
+    "description": "シリア・イドリブ−2021年9月 テントの学校へ行く子供たち\nカメラマン：Ahmed akacha\nデーターソース：https://pixabay.com",
+    "photo": "syria-school/photo.png",
+    "text": "syria-school/text.txt"
+  },
+  {
+    "id": "gaza-child",
+    "title": "服をひろう子ども",
+    "description": "パレスチナ.ガザ−2023年8月 子どもががれきの中で服をひろっている\nカメラマン：hosnysalah\nデーターソース：https://pixabay.com",
+    "photo": "gaza-child/photo.png",
+    "text": "gaza-child/text.txt"
+  },
+  {
+    "id": "animal-pigeon",
+    "title": "ハトの訓練",
+    "description": "1939年11月、戦争中の通信手段として訓練された「伝書鳩」。",
+    "photo": "animal-pigeon/photo.png",
+    "text": "animal-pigeon/text.txt"
+  },
+  {
+    "id": "animal-dog",
+    "title": "訓練を受ける犬",
+    "description": "1940年10月、中国・北京にて、爆弾を探知する訓練を受ける軍用犬。",
+    "photo": "animal-dog/photo.png",
+    "text": "animal-dog/text.txt"
+  },
+  {
+    "id": "animal-cow",
+    "title": "軍隊と乳牛",
+    "description": "1939年10月、中国・南京の郊外において、教練する軍隊と乳牛のようす。",
+    "photo": "animal-cow/photo.png",
+    "text": "animal-cow/text.txt"
+  },
+  {
+    "id": "animal-monkey",
+    "title": "軍人と猿",
+    "description": "1943年6月、南部インド・ミャンマー戦線で、猿と遊ぶ軍人。",
+    "photo": "animal-monkey/photo.png",
+    "text": "animal-monkey/text.txt"
+  },
+  {
+    "id": "animal-elephant",
+    "title": "象の部隊",
+    "description": "1942年9月、日本軍の建設部隊の補助として集められた象の部隊。",
+    "photo": "animal-elephant/photo.png",
+    "text": "animal-elephant/text.txt"
+  }
+]

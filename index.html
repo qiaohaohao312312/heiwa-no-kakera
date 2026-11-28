@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="作品の中の小さな要素から、それぞれの平和をひらく。" />
     <title>平和とは — 無限の画布</title>
-    <link rel="stylesheet" href="styles.css?v=20261129-13" />
-    <script src="script.js?v=20261129-13" defer></script>
+    <link rel="stylesheet" href="styles.css?v=20261129-14" />
+    <script src="script.js?v=20261129-14" defer></script>
   </head>
   <body>
     <button class="music-toggle" type="button" aria-label="音楽を再生" aria-pressed="false" data-playing="false">
@@ -96,19 +96,36 @@
       </div>
     </main>
 
-    <section class="detail" role="dialog" aria-modal="true" aria-labelledby="detail-title" aria-hidden="true" tabindex="-1" aria-label="もう一度クリックすると画布に戻ります">
+    <section class="detail" role="dialog" aria-modal="true" aria-labelledby="detail-title" aria-hidden="true" tabindex="-1">
+      <button class="detail__close" type="button" aria-label="作品を閉じる">×</button>
       <div class="detail__content">
         <h1 id="detail-title">
           <span class="detail__prompt">平和とは</span>
           <span class="detail__answer" id="detail-answer"></span>
         </h1>
 
-        <div class="detail__art-frame">
-          <img class="detail__art" id="detail-art" alt="" />
-        </div>
+        <div class="detail__worlds">
+          <div class="detail__world detail__world--peace">
+            <div class="detail__art-frame">
+              <img class="detail__art" id="detail-art" alt="" />
+              <div class="detail__hotspot-layer" id="peace-hotspot-layer">
+                <button class="detail__hotspot" id="peace-hotspot" type="button"><span>戦争とは？</span></button>
+              </div>
+            </div>
+            <div class="detail__note-frame">
+              <img class="detail__note" id="detail-note" alt="" />
+            </div>
+          </div>
 
-        <div class="detail__note-frame">
-          <img class="detail__note" id="detail-note" alt="" />
+          <div class="detail__world detail__world--war" aria-hidden="true">
+            <div class="detail__art-frame">
+              <img class="detail__art" id="detail-war-art" alt="" />
+              <div class="detail__hotspot-layer" id="war-hotspot-layer">
+                <button class="detail__hotspot" id="war-hotspot" type="button"><span>平和とは？</span></button>
+              </div>
+            </div>
+            <div class="detail__war-text" id="detail-war-text"></div>
+          </div>
         </div>
       </div>
     </section>

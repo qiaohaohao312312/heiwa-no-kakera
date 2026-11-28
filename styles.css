@@ -422,7 +422,7 @@ button {
   background: var(--paper);
   opacity: 0;
   pointer-events: none;
-  cursor: zoom-out;
+  cursor: default;
   transition: opacity 220ms ease-out, visibility 0s linear 220ms;
 }
 
@@ -438,11 +438,33 @@ button {
 
 .detail__content {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) clamp(7.5rem, 18svh, 10rem);
+  grid-template-rows: auto minmax(0, 1fr);
   width: min(84vw, 68rem);
   height: min(88svh, 54rem);
   min-height: 0;
   pointer-events: none;
+}
+
+.detail__close {
+  position: fixed;
+  z-index: 4;
+  top: max(1.1rem, env(safe-area-inset-top));
+  right: max(1.25rem, env(safe-area-inset-right));
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #666;
+  font: 300 30px/1 system-ui, sans-serif;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.detail__close:focus-visible,
+.detail__hotspot:focus-visible {
+  outline: 2px solid #606060;
+  outline-offset: 4px;
 }
 
 .detail h1 {
@@ -468,7 +490,30 @@ button {
   text-overflow: ellipsis;
 }
 
+.detail__worlds {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+
+.detail__world {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) clamp(7.5rem, 18svh, 10rem);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 720ms cubic-bezier(.22, .61, .36, 1);
+}
+
+.detail:not([data-world="war"]) .detail__world--peace,
+.detail[data-world="war"] .detail__world--war {
+  opacity: 1;
+  pointer-events: auto;
+}
+
 .detail__art-frame {
+  position: relative;
   min-width: 0;
   min-height: 0;
   overflow: hidden;
@@ -489,6 +534,74 @@ button {
   padding-top: 0.45rem;
   overflow: hidden;
   opacity: 1;
+}
+
+.detail__hotspot-layer {
+  position: absolute;
+  pointer-events: none;
+}
+
+.detail__hotspot {
+  position: absolute;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #555;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.detail__hotspot::after {
+  position: absolute;
+  inset: 0;
+  border: 1px dashed transparent;
+  border-radius: inherit;
+  content: "";
+  transition: border-color 300ms ease;
+}
+
+.detail__hotspot span {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + .45rem);
+  width: max-content;
+  max-width: 9rem;
+  opacity: 0;
+  font-family: "Kodomo Rounded", "Hiragino Maru Gothic ProN", sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.35;
+  letter-spacing: .04em;
+  pointer-events: none;
+  transform: translate(-50%, 4px);
+  transition: opacity 300ms ease, transform 300ms ease;
+}
+
+.detail__hotspot:hover::after,
+.detail__hotspot:focus-visible::after {
+  border-color: rgba(70, 70, 70, .48);
+}
+
+.detail__hotspot:hover span,
+.detail__hotspot:focus-visible span {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.detail__war-text {
+  align-self: center;
+  max-width: 48rem;
+  margin-inline: auto;
+  padding: 1rem 1.25rem 0;
+  color: #565656;
+  font-family: "Kodomo Rounded", "Hiragino Maru Gothic ProN", sans-serif;
+  font-size: clamp(.82rem, 1.2vw, 1rem);
+  line-height: 1.75;
+  text-align: center;
+  white-space: pre-line;
 }
 
 .detail__note {
@@ -515,6 +628,11 @@ button {
     padding-top: 2.8rem;
   }
 
+  .detail__close {
+    top: max(.65rem, env(safe-area-inset-top));
+    right: max(.65rem, env(safe-area-inset-right));
+  }
+
   .detail h1 {
     flex-wrap: wrap;
     gap: 0.2em;
@@ -536,6 +654,12 @@ button {
   .detail h1 {
     transition-duration: 1ms;
     transition-delay: 0ms;
+  }
+
+  .detail__world,
+  .detail__hotspot span,
+  .detail__hotspot::after {
+    transition-duration: 1ms;
   }
 
   .fragment {
