@@ -97,6 +97,57 @@ button {
 .session-link:hover,
 .session-link:focus-visible { color: var(--ink); }
 
+.music-toggle {
+  position: fixed;
+  z-index: 12;
+  top: 0.75rem;
+  right: 0.9rem;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  padding: 7px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 220ms ease-out, background-color 220ms ease-out;
+}
+
+.music-toggle:hover,
+.music-toggle:focus-visible,
+.music-toggle[data-playing="true"] {
+  color: var(--ink);
+}
+
+.music-toggle:hover {
+  background: oklch(0.94 0.002 260 / 0.55);
+}
+
+.music-toggle:focus-visible {
+  outline: 2px solid oklch(0.42 0.006 260);
+  outline-offset: 2px;
+}
+
+.music-toggle__icon {
+  width: 28px;
+  height: 28px;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.55;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform: rotate(-3deg);
+}
+
+.music-toggle__pencil {
+  opacity: 0.42;
+  stroke-width: 0.65;
+}
+
 .has-interacted .instruction {
   opacity: 0;
 }

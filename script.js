@@ -174,6 +174,34 @@ const detail = document.querySelector(".detail");
 const detailAnswer = document.querySelector("#detail-answer");
 const detailArt = document.querySelector("#detail-art");
 const detailNote = document.querySelector("#detail-note");
+const musicToggle = document.querySelector(".music-toggle");
+const backgroundMusic = document.querySelector(".background-music");
+
+backgroundMusic.volume = 0.42;
+
+function updateMusicControl(isPlaying) {
+  musicToggle.dataset.playing = String(isPlaying);
+  musicToggle.setAttribute("aria-pressed", String(isPlaying));
+  musicToggle.setAttribute("aria-label", isPlaying ? "音楽を一時停止" : "音楽を再生");
+}
+
+musicToggle.addEventListener("click", async () => {
+  if (!backgroundMusic.paused) {
+    backgroundMusic.pause();
+    updateMusicControl(false);
+    return;
+  }
+
+  try {
+    await backgroundMusic.play();
+    updateMusicControl(true);
+  } catch {
+    updateMusicControl(false);
+  }
+});
+
+backgroundMusic.addEventListener("pause", () => updateMusicControl(false));
+backgroundMusic.addEventListener("play", () => updateMusicControl(true));
 
 const WORLD_WIDTH = 6800;
 const WORLD_HEIGHT = 1460;

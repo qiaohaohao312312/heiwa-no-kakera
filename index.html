@@ -5,10 +5,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="作品の中の小さな要素から、それぞれの平和をひらく。" />
     <title>平和とは — 無限の画布</title>
-   <link rel="stylesheet" href="styles.css?v=20261129-11" />
-    <script src="script.js?v=20261129-08" defer></script>
+    <link rel="stylesheet" href="styles.css?v=20261129-12" />
+    <script src="script.js?v=20261129-12" defer></script>
   </head>
   <body>
+    <button class="music-toggle" type="button" aria-label="音楽を再生" aria-pressed="false">
+      <svg class="music-toggle__icon" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M13.3 20.5V8.8l11-2.4v11.2" />
+        <path class="music-toggle__pencil" d="M14 9.6l10.1-2.2M14.1 10.3l9.9-2.1" />
+        <ellipse cx="9.4" cy="22.8" rx="4.1" ry="3.1" transform="rotate(-12 9.4 22.8)" />
+        <ellipse cx="20.4" cy="19.6" rx="4.1" ry="3.1" transform="rotate(-12 20.4 19.6)" />
+      </svg>
+    </button>
+    <audio class="background-music" src="assets/pieces-of-peace.mp3" preload="metadata" loop></audio>
+
     <main
       class="viewport"
       tabindex="0"
