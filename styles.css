@@ -511,7 +511,7 @@ button {
   grid-template-rows: minmax(0, 1fr) clamp(7.5rem, 18svh, 10rem);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 720ms cubic-bezier(.22, .61, .36, 1);
+  transition: opacity 420ms cubic-bezier(.22, 1, .36, 1);
 }
 
 .detail:not([data-world="war"]) .detail__world--peace,
