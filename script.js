@@ -137,9 +137,11 @@ const importedSpecs = [
   ["ukraine-14", "楽しい休日"],
 ];
 
+const optimizedImportedArtworkIds = new Set(["china-01", "china-08", "china-09", "ukraine-02"]);
+
 works.push(...importedSpecs.map(([id, title]) => ({
   title,
-  artwork: `assets/imported-batch-3/${id}/artwork.png?v=1`,
+  artwork: `assets/imported-batch-3/${id}/artwork.${optimizedImportedArtworkIds.has(id) ? "webp" : "png"}?v=2`,
   artworkAlt: `${title}を描いた作品`,
   note: `assets/imported-batch-3/${id}/description.png?v=1`,
   noteAlt: `${title}についての手書きの説明`,
@@ -305,6 +307,8 @@ let activeWorkIndex = -1;
 let detailWorld = "peace";
 let suppressNextClick = false;
 let transitioning = false;
+let detailRequestId = 0;
+const loadedImageUrls = new Set();
 
 function setHotspot(button, values, pieceName, destination) {
   if (!values) {
@@ -334,18 +338,38 @@ function fitHotspots() {
   fitHotspotLayer(detailWarArt, warHotspotLayer);
 }
 
-async function loadWarStory(work) {
+function setAsyncImage(image, source, requestId) {
+  const frame = image.closest(".detail__art-frame, .detail__note-frame");
+  const absoluteSource = new URL(source, document.baseURI).href;
+  const alreadyLoaded = loadedImageUrls.has(absoluteSource);
+
+  frame?.classList.toggle("is-loading", !alreadyLoaded);
+  image.src = source;
+
+  const finish = () => {
+    loadedImageUrls.add(absoluteSource);
+    if (requestId !== detailRequestId || image.currentSrc !== absoluteSource) return;
+    frame?.classList.remove("is-loading");
+    requestAnimationFrame(fitHotspots);
+  };
+
+  if (image.complete && image.naturalWidth) finish();
+  else image.addEventListener("load", finish, { once: true });
+  image.addEventListener("error", () => {
+    if (requestId === detailRequestId) frame?.classList.remove("is-loading");
+  }, { once: true });
+}
+
+function loadWarStory(work, requestId) {
   if (!work.warStoryId) return;
   const base = `assets/war-stories/${work.warStoryId}`;
-  detailWarArt.src = `${base}/photo.png?v=2`;
+  setAsyncImage(detailWarArt, `${base}/photo.webp?v=3`, requestId);
   detailWarArt.alt = `${work.pieceName}が写る戦争の記録写真`;
   const [title, description] = warStoryText[work.warStoryId];
   work.warTitle = title;
   detailWarText.textContent = description;
-  try { await detailWarArt.decode(); } catch {}
   setHotspot(peaceHotspot, work.peaceHotspot, work.pieceName, "戦争の記憶");
   setHotspot(warHotspot, work.warHotspot, work.pieceName, "平和の作品");
-  requestAnimationFrame(fitHotspots);
 }
 
 function setDetailWorld(world) {
@@ -416,46 +440,6 @@ function centerCanvas() {
 
 function setInteracted() {
   viewport.classList.add("has-interacted");
-}
-
-async function animateSharedFallback(source, target, update) {
-  const sourceRect = source.getBoundingClientRect();
-  const clone = source.cloneNode(true);
-  clone.className = "shared-transition-clone";
-  Object.assign(clone.style, {
-    left: `${sourceRect.left}px`,
-    top: `${sourceRect.top}px`,
-    width: `${sourceRect.width}px`,
-    height: `${sourceRect.height}px`,
-  });
-  document.body.append(clone);
-  update();
-  target.style.opacity = "0";
-  const targetRect = target.getBoundingClientRect();
-  const animation = clone.animate([
-    {
-      left: `${sourceRect.left}px`,
-      top: `${sourceRect.top}px`,
-      width: `${sourceRect.width}px`,
-      height: `${sourceRect.height}px`,
-    },
-    {
-      left: `${targetRect.left}px`,
-      top: `${targetRect.top}px`,
-      width: `${targetRect.width}px`,
-      height: `${targetRect.height}px`,
-    },
-  ], {
-    duration: 520,
-    easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-    fill: "forwards",
-  });
-  try {
-    await animation.finished;
-  } finally {
-    target.style.opacity = "";
-    clone.remove();
-  }
 }
 
 function beginGesture() {
@@ -538,13 +522,14 @@ viewport.addEventListener("keydown", (event) => {
   }
 });
 
-async function openWork(index, fragment) {
+function openWork(index, fragment) {
   if (suppressNextClick) {
     suppressNextClick = false;
     return;
   }
   if (transitioning) return;
   transitioning = true;
+  const requestId = ++detailRequestId;
   activeFragment = fragment;
   activeWorkIndex = index;
   activeFragment.classList.add("is-selected");
@@ -555,68 +540,32 @@ async function openWork(index, fragment) {
   detailPrompt.textContent = "平和とは";
 
   detailAnswer.textContent = work.title;
-  detailArt.src = work.artwork;
   detailArt.alt = work.artworkAlt;
-  detailNote.src = work.note;
   detailNote.alt = work.noteAlt;
   detailNote.closest('.detail__note-frame').hidden = !work.note;
   peaceHotspot.hidden = !work.warStoryId;
   warHotspot.hidden = !work.warStoryId;
-  try {
-    await detailArt.decode();
-  } catch {}
-  if (work.warStoryId) await loadWarStory(work);
+  detail.classList.add("is-visible", "is-open");
+  detail.setAttribute("aria-hidden", "false");
+  document.body.classList.add("detail-open");
 
-  const sourceImage = fragment.querySelector("img");
-  const reveal = () => {
-    sourceImage.style.viewTransitionName = "";
-    detailArt.style.viewTransitionName = "selected-work";
-    detail.classList.add("is-visible", "is-open");
-    detail.setAttribute("aria-hidden", "false");
-    document.body.classList.add("detail-open");
-  };
-
-  if (document.startViewTransition) {
-    sourceImage.style.viewTransitionName = "selected-work";
-    const transition = document.startViewTransition(reveal);
-    try {
-      await transition.finished;
-    } finally {
-      detailArt.style.viewTransitionName = "";
-    }
-  } else {
-    await animateSharedFallback(sourceImage, detailArt, reveal);
-  }
+  setAsyncImage(detailArt, work.artwork, requestId);
+  if (work.note) setAsyncImage(detailNote, work.note, requestId);
+  else detailNote.removeAttribute("src");
+  if (work.warStoryId) loadWarStory(work, requestId);
 
   detail.focus({ preventScroll: true });
-  requestAnimationFrame(fitHotspots);
   transitioning = false;
 }
 
-async function closeWork() {
+function closeWork() {
   if (!detail.classList.contains("is-visible") || transitioning) return;
   transitioning = true;
+  detailRequestId += 1;
   detail.dataset.world = "peace";
   detailWorld = "peace";
-  const targetImage = activeFragment?.querySelector("img");
-  const conceal = () => {
-    detailArt.style.viewTransitionName = "";
-    if (targetImage) targetImage.style.viewTransitionName = "selected-work";
-    detail.classList.remove("is-open", "is-visible");
-    detail.setAttribute("aria-hidden", "true");
-  };
-
-  if (document.startViewTransition && targetImage) {
-    detailArt.style.viewTransitionName = "selected-work";
-    const transition = document.startViewTransition(conceal);
-    try {
-      await transition.finished;
-    } finally {
-      targetImage.style.viewTransitionName = "";
-    }
-  } else {
-    await animateSharedFallback(detailArt, targetImage, conceal);
-  }
+  detail.classList.remove("is-open", "is-visible", "is-backdrop-hover");
+  detail.setAttribute("aria-hidden", "true");
 
   activeFragment?.classList.remove("is-selected");
   document.body.classList.remove("detail-open");

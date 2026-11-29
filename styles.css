@@ -44,7 +44,7 @@ button {
   cursor: default;
   touch-action: none;
   user-select: none;
-  transition: opacity 220ms ease-out;
+  transition: opacity 80ms ease-out;
 }
 
 .viewport:focus-visible {
@@ -390,27 +390,6 @@ button {
   --float-duration: 10s;
 }
 
-::view-transition-group(selected-work) {
-  animation-duration: 520ms;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-::view-transition-old(selected-work),
-::view-transition-new(selected-work) {
-  height: 100%;
-  object-fit: contain;
-  animation-duration: 520ms;
-}
-
-.shared-transition-clone {
-  position: fixed;
-  z-index: 20;
-  display: block;
-  margin: 0;
-  object-fit: contain;
-  pointer-events: none;
-}
-
 .detail {
   position: fixed;
   z-index: 10;
@@ -422,20 +401,22 @@ button {
   padding: 40px;
   overflow: hidden;
   background: #b5b5b5;
-  opacity: 0;
   pointer-events: none;
   cursor: default;
-  transition: none;
 }
 
 .detail.is-visible {
   visibility: visible;
-  transition-delay: 0s;
+  animation: detail-reveal 80ms ease-out both;
 }
 
 .detail.is-open {
-  opacity: 1;
   pointer-events: auto;
+}
+
+@keyframes detail-reveal {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 .detail__content {
@@ -531,6 +512,16 @@ button {
   overflow: hidden;
   background: var(--paper);
   opacity: 1;
+}
+
+.detail__art-frame.is-loading,
+.detail__note-frame.is-loading {
+  background: #fff;
+}
+
+.detail__art-frame.is-loading img,
+.detail__note-frame.is-loading img {
+  visibility: hidden;
 }
 
 .detail__art {
@@ -665,11 +656,7 @@ button {
     animation: none;
   }
 
-  ::view-transition-group(selected-work),
-  ::view-transition-old(selected-work),
-  ::view-transition-new(selected-work) {
-    animation-duration: 1ms;
-  }
+  .detail.is-visible { animation-duration: 1ms; }
 }
 .fragment {
   max-width: 220px;
