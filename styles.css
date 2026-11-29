@@ -559,7 +559,7 @@ button {
   min-height: 44px;
   padding: 0;
   border: 0;
-  border-radius: 12px;
+  border-radius: 0;
   background: transparent;
   color: #555;
   cursor: pointer;
@@ -568,25 +568,32 @@ button {
 
 .detail__hotspot span {
   position: absolute;
-  left: 50%;
-  bottom: calc(100% + .45rem);
+  top: var(--prompt-y, 50%);
+  left: var(--prompt-x, 50%);
   width: max-content;
-  max-width: 9rem;
+  min-width: 7.75rem;
+  max-width: 10rem;
+  box-sizing: border-box;
+  padding: .52rem 1rem .48rem;
+  border-radius: 999px;
+  background: rgba(88, 88, 88, .88);
+  color: #fff;
   opacity: 0;
   font-family: "Kodomo Rounded", "Hiragino Maru Gothic ProN", sans-serif;
   font-size: 12px;
   font-weight: 400;
-  line-height: 1.35;
+  line-height: 1.2;
   letter-spacing: .04em;
+  text-align: center;
   pointer-events: none;
-  transform: translate(-50%, 4px);
+  transform: translate(0, 4px);
   transition: opacity 300ms ease, transform 300ms ease;
 }
 
 .detail__hotspot:hover span,
 .detail__hotspot:focus-visible span {
   opacity: 1;
-  transform: translate(-50%, 0);
+  transform: translate(0, 0);
 }
 
 .detail__war-text {

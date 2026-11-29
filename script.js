@@ -218,6 +218,11 @@ importedSpecs.forEach(([id], offset) => {
   });
 });
 
+// 作品詳細では、作品画像そのものを静かな探索入口として扱う。
+works.forEach((work) => {
+  if (work.warStoryId) work.peaceHotspot = [0, 0, 100, 100];
+});
+
 const viewport = document.querySelector(".viewport");
 const world = document.querySelector(".world");
 
@@ -634,6 +639,13 @@ detail.addEventListener("pointerleave", () => detail.classList.remove("is-backdr
 peaceHotspot.addEventListener("click", (event) => {
   event.stopPropagation();
   setDetailWorld("war");
+});
+peaceHotspot.addEventListener("pointermove", (event) => {
+  const rect = peaceHotspot.getBoundingClientRect();
+  const x = Math.min(Math.max(event.clientX - rect.left + 18, 76), rect.width - 76);
+  const y = Math.min(Math.max(event.clientY - rect.top + 22, 28), rect.height - 28);
+  peaceHotspot.style.setProperty("--prompt-x", `${x}px`);
+  peaceHotspot.style.setProperty("--prompt-y", `${y}px`);
 });
 warHotspot.addEventListener("click", (event) => {
   event.stopPropagation();
