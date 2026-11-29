@@ -391,15 +391,15 @@ button {
 }
 
 ::view-transition-group(selected-work) {
-  animation-duration: 720ms;
-  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  animation-duration: 520ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 ::view-transition-old(selected-work),
 ::view-transition-new(selected-work) {
   height: 100%;
   object-fit: contain;
-  animation-duration: 720ms;
+  animation-duration: 520ms;
 }
 
 .shared-transition-clone {
@@ -425,7 +425,7 @@ button {
   opacity: 0;
   pointer-events: none;
   cursor: default;
-  transition: opacity 220ms ease-out, visibility 0s linear 220ms;
+  transition: none;
 }
 
 .detail.is-visible {
@@ -511,7 +511,7 @@ button {
   grid-template-rows: minmax(0, 1fr) clamp(7.5rem, 18svh, 10rem);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 420ms cubic-bezier(.22, 1, .36, 1);
+  transition: none;
 }
 
 .detail:not([data-world="war"]) .detail__world--peace,
