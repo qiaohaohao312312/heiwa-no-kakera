@@ -418,8 +418,10 @@ button {
   display: grid;
   visibility: hidden;
   place-items: center;
+  box-sizing: border-box;
+  padding: 40px;
   overflow: hidden;
-  background: var(--paper);
+  background: #b5b5b5;
   opacity: 0;
   pointer-events: none;
   cursor: default;
@@ -439,10 +441,33 @@ button {
 .detail__content {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
-  width: min(84vw, 68rem);
-  height: min(88svh, 54rem);
+  box-sizing: border-box;
+  width: min(74rem, calc(100vw - 80px));
+  height: min(56rem, calc(100svh - 80px));
   min-height: 0;
+  padding: clamp(1.5rem, 3vw, 2.75rem);
+  overflow: auto;
+  background: #fff;
   pointer-events: auto;
+}
+
+.detail__close-hint {
+  position: fixed;
+  z-index: 2;
+  bottom: 10px;
+  left: 50%;
+  color: rgba(255,255,255,.72);
+  font-family: "Kodomo Rounded", "Hiragino Maru Gothic ProN", sans-serif;
+  font-size: 12px;
+  letter-spacing: .08em;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%);
+  transition: opacity 300ms ease;
+}
+
+.detail.is-backdrop-hover .detail__close-hint {
+  opacity: 1;
 }
 
 .detail__hotspot:focus-visible {
@@ -495,6 +520,10 @@ button {
   pointer-events: auto;
 }
 
+.detail[data-world="war"] .detail__world--war {
+  cursor: pointer;
+}
+
 .detail__art-frame {
   position: relative;
   min-width: 0;
@@ -537,15 +566,6 @@ button {
   pointer-events: auto;
 }
 
-.detail__hotspot::after {
-  position: absolute;
-  inset: 0;
-  border: 1px dashed transparent;
-  border-radius: inherit;
-  content: "";
-  transition: border-color 300ms ease;
-}
-
 .detail__hotspot span {
   position: absolute;
   left: 50%;
@@ -561,11 +581,6 @@ button {
   pointer-events: none;
   transform: translate(-50%, 4px);
   transition: opacity 300ms ease, transform 300ms ease;
-}
-
-.detail__hotspot:hover::after,
-.detail__hotspot:focus-visible::after {
-  border-color: rgba(70, 70, 70, .48);
 }
 
 .detail__hotspot:hover span,
@@ -606,10 +621,12 @@ button {
   }
 
   .detail__content {
-    width: 90vw;
-    height: 86svh;
-    padding-top: 2.8rem;
+    width: calc(100vw - 32px);
+    height: calc(100svh - 32px);
+    padding: 2.8rem 1rem 1rem;
   }
+
+  .detail { padding: 16px; }
 
   .detail h1 {
     flex-wrap: wrap;
@@ -636,9 +653,6 @@ button {
 
   .detail__world,
   .detail__hotspot span,
-  .detail__hotspot::after {
-    transition-duration: 1ms;
-  }
 
   .fragment {
     animation: none;

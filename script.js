@@ -167,6 +167,57 @@ const warStoryConfigs = {
 
 Object.entries(warStoryConfigs).forEach(([index, config]) => Object.assign(works[index], config));
 
+const warStoryText = {
+  "japan-working-girl": ["働く少女", "日本・千葉県 −1938年 缶詰の出来るまで\n撮影者：不詳　所蔵：日本写真保存センター\nURL：https://jpsearch.go.jp/item/photo-00045_00013_0018"],
+  "china-child": ["ゴミ拾い子供", "中国・重慶市 −1930年代 廃墟でゴミ拾いの子ども\n撮影者：Harrison Forman\nURL：https://ww2db.com/image.php?image_id=30327"],
+  "ukraine-family": ["家族の避難", "ウクライナ・リヴィウ市 −2022年3月 鉄道駅付近での避難民\n撮影：Bumble-Dee\nURL：Depositphotos.com"],
+  "syria-school": ["テントの教室に行く", "シリア・イドリブ−2021年9月 テントの学校へ行く子供たち\nカメラマン：Ahmed akacha\nデーターソース：https://pixabay.com"],
+  "gaza-child": ["服をひろう子ども", "パレスチナ.ガザ−2023年8月 子どもががれきの中で服をひろっている\nカメラマン：hosnysalah\nデーターソース：https://pixabay.com"],
+  "animal-dog": ["訓練を受ける犬", "1940年10月、中国・北京にて、爆弾を探知する訓練を受ける軍用犬。"],
+  "animal-monkey": ["軍人と猿", "1943年6月、南部インド・ミャンマー戦線で、猿と遊ぶ軍人。"],
+  "animal-elephant": ["象の部隊", "1942年9月、日本軍の建設部隊の補助として集められた象の部隊。"],
+  "animal-cow": ["軍隊と乳牛", "1939年10月、中国・南京の郊外において、教練する軍隊と乳牛のようす。"],
+};
+
+const warHotspots = {
+  "japan-working-girl": [43, 47, 39, 49], "china-child": [43, 34, 22, 51],
+  "ukraine-family": [62, 54, 34, 39], "syria-school": [37, 39, 31, 49],
+  "gaza-child": [53, 46, 21, 35], "animal-dog": [18, 13, 63, 39],
+  "animal-monkey": [28, 7, 38, 42], "animal-elephant": [41, 42, 23, 48],
+  "animal-cow": [50, 41, 42, 53],
+};
+
+const fallbackStories = [
+  ["ukraine-family", "家族", [31, 22, 38, 58]], ["ukraine-family", "荷物", [53, 42, 31, 42]],
+  ["gaza-child", "服", [35, 22, 30, 55]], ["gaza-child", "人物", [36, 18, 28, 62]],
+  ["syria-school", "ランドセル", [29, 20, 39, 57]], ["china-child", "人物", [34, 20, 31, 60]],
+  ["ukraine-family", "家族", [30, 20, 40, 60]], ["china-child", "人物", [33, 21, 34, 58]],
+  ["china-child", "家", [28, 19, 44, 61]],
+  ["ukraine-family", "荷物", [32, 22, 36, 56]], ["ukraine-family", "家族", [27, 18, 46, 64]],
+  ["syria-school", "ランドセル", [30, 19, 40, 61]], ["china-child", "人物", [32, 18, 36, 64]],
+  ["syria-school", "テント", [25, 22, 50, 54]], ["ukraine-family", "家", [28, 18, 44, 64]],
+  ["japan-working-girl", "食事", [27, 24, 46, 52]], ["china-child", "人物", [31, 18, 38, 64]],
+];
+
+fallbackStories.forEach(([warStoryId, pieceName, peaceHotspot], index) => {
+  const workIndex = index < 9 ? index : index + 13;
+  if (!works[workIndex]?.warStoryId) Object.assign(works[workIndex], {
+    warStoryId, peaceHotspot, warHotspot: warHotspots[warStoryId], pieceType: "作品の要素", pieceName,
+  });
+});
+
+importedSpecs.forEach(([id], offset) => {
+  const work = works[34 + offset];
+  const warStoryId = id.startsWith("china-") ? "china-child" : id.startsWith("japan-") ? "japan-working-girl" : "ukraine-family";
+  Object.assign(work, {
+    warStoryId,
+    peaceHotspot: [32 + (offset % 3) * 3, 21 + (offset % 2) * 4, 34, 54],
+    warHotspot: warHotspots[warStoryId],
+    pieceType: "作品の要素",
+    pieceName: id.startsWith("china-") ? "人物" : id.startsWith("japan-") ? "缶詰や人物" : "家族や荷物",
+  });
+});
+
 const viewport = document.querySelector(".viewport");
 const world = document.querySelector(".world");
 
@@ -283,10 +334,9 @@ async function loadWarStory(work) {
   const base = `assets/war-stories/${work.warStoryId}`;
   detailWarArt.src = `${base}/photo.png`;
   detailWarArt.alt = `${work.pieceName}が写る戦争の記録写真`;
-  const text = await fetch(`${base}/text.txt`).then((response) => response.text());
-  const [title, ...description] = text.trim().split(/\r?\n/);
+  const [title, description] = warStoryText[work.warStoryId];
   work.warTitle = title;
-  detailWarText.textContent = description.join("\n").trim();
+  detailWarText.textContent = description;
   try { await detailWarArt.decode(); } catch {}
   setHotspot(peaceHotspot, work.peaceHotspot, work.pieceName, "戦争の記憶");
   setHotspot(warHotspot, work.warHotspot, work.pieceName, "平和の作品");
@@ -577,6 +627,10 @@ fragments.forEach((fragment, index) => {
 detail.addEventListener("click", (event) => {
   if (event.target === detail) closeWork();
 });
+detail.addEventListener("pointermove", (event) => {
+  detail.classList.toggle("is-backdrop-hover", event.target === detail);
+});
+detail.addEventListener("pointerleave", () => detail.classList.remove("is-backdrop-hover"));
 peaceHotspot.addEventListener("click", (event) => {
   event.stopPropagation();
   setDetailWorld("war");
@@ -585,6 +639,7 @@ warHotspot.addEventListener("click", (event) => {
   event.stopPropagation();
   setDetailWorld("peace");
 });
+warWorld.addEventListener("click", () => setDetailWorld("peace"));
 window.addEventListener("keydown", (event) => {
   if (event.key === "Escape") closeWork();
 });
