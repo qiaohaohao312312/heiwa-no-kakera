@@ -337,7 +337,7 @@ function fitHotspots() {
 async function loadWarStory(work) {
   if (!work.warStoryId) return;
   const base = `assets/war-stories/${work.warStoryId}`;
-  detailWarArt.src = `${base}/photo.png`;
+  detailWarArt.src = `${base}/photo.png?v=2`;
   detailWarArt.alt = `${work.pieceName}が写る戦争の記録写真`;
   const [title, description] = warStoryText[work.warStoryId];
   work.warTitle = title;
